@@ -1,0 +1,15 @@
+# Python virtual environment and cache
+/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment files
+.env
+.env.*
+.flaskenv
+
+# Sensitive local configuration
+/.aws/
+/.codex/
+/instance/
