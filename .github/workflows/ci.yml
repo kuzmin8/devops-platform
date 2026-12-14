@@ -45,3 +45,31 @@ jobs:
 
       - name: Run tests
         run: python -m pytest -v
+  
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    
+    steps:
+      - name: Check out repository 
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      
+      - name: Check Docker environment
+        run: | 
+         docker version
+         docker info
+      
+      - name: Build Docker image
+        run: docker build -t devops-platform:ci . 
+
+      - name: Inspect Docker Image 
+        run: |
+          docker image ls devops-platform
+          docker image inspect devops-platform:ci
+          
+      
+     
+
