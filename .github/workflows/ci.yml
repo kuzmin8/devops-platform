@@ -81,6 +81,33 @@ jobs:
           --exit-code 0 \
           devops-platform:ci
 
+      - name: Log in to Docker Hub
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          echo "$DOCKERHUB_TOKEN" | docker login \
+            --username "$DOCKERHUB_USERNAME" \
+            --password-stdin
+
+      - name: Tag Docker image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        run: |
+          docker tag devops-platform:ci \
+            "$DOCKERHUB_USERNAME/devops-platform:latest"
+          docker tag devops-platform:ci \
+            "$DOCKERHUB_USERNAME/devops-platform:$GITHUB_SHA"
+
+      - name: Push Docker image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        run: |
+          docker push "$DOCKERHUB_USERNAME/devops-platform:$GITHUB_SHA"
+          docker push "$DOCKERHUB_USERNAME/devops-platform:latest"
 
 
 
