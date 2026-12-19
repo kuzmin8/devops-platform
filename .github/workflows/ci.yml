@@ -109,7 +109,38 @@ jobs:
           docker push "$DOCKERHUB_USERNAME/devops-platform:$GITHUB_SHA"
           docker push "$DOCKERHUB_USERNAME/devops-platform:latest"
 
+  deploy:
+    needs: build
 
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    runs-on: [self-hosted, linux, x64, ec2-deploy]
+
+    timeout-minutes: 10
+
+    permissions: {}
+
+    concurrency:
+      group: ec2-production-deploy
+      cancel-in-progress: false
+
+    steps:
+      - name: Display deployment information
+        run: |
+          hostname
+          whoami
+          echo "Deploying commit: $GITHUB_SHA"
+
+      - name: Deploy application
+        run: |
+          /home/ubuntu/devops-platform/deploy.sh "$GITHUB_SHA"
+
+      - name: Verify application health
+        run: |
+          curl --fail --silent --show-error \
+            http://127.0.0.1:5000/health
+          echo
+  
 
 
 
