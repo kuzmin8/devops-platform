@@ -1,8 +1,32 @@
 services:
   app:
-    image: kuzmin8/devops-platform:latest
+    image: "kuzmin8/devops-platform:${IMAGE_TAG:-latest}"
 
     ports:
       - "127.0.0.1:5000:5000"
 
+    environment:
+      WEB_CONCURRENCY: "2"
+      GUNICORN_TIMEOUT: "30"
+      GUNICORN_GRACEFUL_TIMEOUT: "30"
+      LOG_LEVEL: "info"
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m,mode=1777
+
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 1.0
+    pids_limit: 100
+
     restart: unless-stopped
+
+    stop_grace_period: 35s
